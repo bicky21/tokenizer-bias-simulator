@@ -2,6 +2,22 @@
   "name": "tokenizer-bias-simulator",
   "version": "1.0.0",
   "description": "Interactive simulator showing how LLM tokenizers charge some languages more tokens than others",
+  "homepage": "https://bicky21.github.io/tokenizer-bias-simulator/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bicky21/tokenizer-bias-simulator.git"
+  },
+  "author": "Bicky Prasad Yadav",
+  "keywords": [
+    "tokenizer",
+    "llm",
+    "bpe",
+    "nlp",
+    "multilingual",
+    "fairness",
+    "education",
+    "simulator"
+  ],
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -10,7 +26,9 @@
     "precompute": "node scripts/precompute.js",
     "start": "python3 -m http.server 8000"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "devDependencies": {
     "esbuild": "^0.24.0",
     "js-tiktoken": "1.0.21"
