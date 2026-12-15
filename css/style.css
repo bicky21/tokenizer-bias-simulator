@@ -132,6 +132,31 @@ textarea { font: inherit; font-size: 17px; width: 100%; padding: 12px; border: 1
 .ct .mbar { display: inline-block; height: 10px; background: var(--v); vertical-align: middle; margin-right: 8px }
 .ct tr.ref .mbar { background: var(--ink) }
 
+/* --- ollama --- */
+.ol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-top: 10px }
+@media (max-width: 900px) { .ol { grid-template-columns: minmax(0, 1fr) } }
+.steps { padding-left: 1.3em; margin: 0; display: grid; gap: 14px }
+.steps pre { background: var(--soft); padding: 10px 12px; margin: 8px 0 4px; overflow-x: auto; font-size: 14px; line-height: 1.5 }
+.steps pre code { background: none; padding: 0; font-size: 14px }
+.tabs { display: flex; flex-wrap: wrap; margin-top: 8px }
+.tabs button { min-height: 36px; font-size: 14px; padding: 0 12px }
+.tabs button + button { border-left: 0 }
+#olCopy { min-height: 36px; font-size: 14px }
+.olconn { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px }
+.olconn label { font-weight: 600; font-size: 14px; width: 100% }
+.olconn input { flex: 1 1 220px; font: inherit; font-size: 16px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); border-radius: 0 }
+.olconn select { flex: 1 1 200px }
+button.primary { background: var(--v); color: #111; border-color: var(--v); font-weight: 700 }
+button:disabled { opacity: .5; cursor: not-allowed }
+#olStatus { font-size: 15px; margin-bottom: 12px }
+#olStatus .ok { color: var(--ink); font-weight: 700 }
+#olStatus ul { margin: 6px 0 0; padding-left: 1.2em }
+.olwarn { border: 2px solid var(--v); padding: 12px 14px; font-size: 15px; max-width: none }
+.prog { height: 8px; background: var(--soft); margin: 6px 0 14px }
+.prog span { display: block; height: 100%; width: 0; background: var(--v); transition: width .2s }
+.olhead { font-family: "Sofia Sans Condensed", sans-serif; font-weight: 800; font-size: clamp(24px, 3vw, 32px); line-height: 1.1; margin: 4px 0 12px }
+#olOut .bars { margin-bottom: 10px }
+
 /* --- quiz + glossary --- */
 .quiz { padding-left: 1.2em; display: grid; gap: 22px; margin-top: 18px }
 .quiz p { font-weight: 600; margin: 0 0 8px }
@@ -152,3 +177,4 @@ textarea { font: inherit; font-size: 17px; width: 100%; padding: 12px; border: 1
   .br .val { font-size: 14px; padding-left: 6px }
   .stats b { font-size: 24px }
 }
+div.br { cursor: default }

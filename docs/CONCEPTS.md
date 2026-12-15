@@ -62,6 +62,7 @@ The same sentence, with the same meaning, needs a very different number of token
 2. **See the split:** click Tamil, then look at the dashed boxes. Those are bytes of a letter that was cut in half.
 3. **Find the cause:** in *Train your own tokenizer*, move the English share from 90% to 50% to 10%. The premium goes from about 2.4× to 1.0× to below 1× (English becomes the expensive one!).
 4. **Count the cost:** in *What the token tax costs*, change the price and number of messages.
+5. **Test your own models:** if you use Ollama, connect it in *Try it with your own model* and compare Llama, Gemma or Qwen on the same 14 sentences. Each model family has its own tokenizer, so their premiums differ.
 
 ## 6. How to make tokenizers fairer
 

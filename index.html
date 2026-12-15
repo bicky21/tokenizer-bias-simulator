@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tokenizer bias simulator</title>
-<meta name="claude:search" content="An interactive simulator showing how AI tokenizers split the same sentence into far more tokens in languages like Hindi, Tamil and Telugu than in English, making them cost more and fit less in the context window. Compare 14 languages with real GPT-2, GPT-4 and GPT-4o tokenizers, type your own text, train a tiny tokenizer with an English-versus-Hindi data slider, and calculate cost and context per language. Bold white, black and vermilion layout like an annual report.">
+<meta name="claude:search" content="An interactive simulator showing how AI tokenizers split the same sentence into far more tokens in languages like Hindi, Tamil and Telugu than in English, making them cost more and fit less in the context window. Compare 14 languages with real GPT-2, GPT-4 and GPT-4o tokenizers, type your own text, train a tiny tokenizer with an English-versus-Hindi data slider, calculate cost and context per language, and connect a local Ollama to test models like Llama, Gemma or Qwen. Bold white, black and vermilion layout like an annual report.">
 <meta name="description" content="See the 'token tax': the same sentence needs up to 14x more tokens in some languages. Compare real tokenizers, train your own, and calculate the cost.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,6 +97,49 @@
   <p class="small mute" id="costNote"></p>
 </section>
 
+<section class="wrap" id="ollama">
+  <h2>Try it with your own model (Ollama)</h2>
+  <p class="mute">Every model family has its own tokenizer. If you run models on your computer with <a href="https://ollama.com">Ollama</a>, connect it here and measure the token tax of Llama, Gemma, Qwen or any model you have. Your text never leaves your computer: this page talks straight to Ollama on your machine.</p>
+  <p class="olwarn" id="olInClaude" hidden></p>
+  <div class="ol">
+    <div>
+      <h3 class="h3">Setup (one time)</h3>
+      <ol class="steps">
+        <li><b>Install Ollama</b> from <a href="https://ollama.com/download">ollama.com/download</a> and open it.</li>
+        <li><b>Download a small model</b> in a terminal:
+          <pre><code>ollama pull llama3.2:1b</code></pre>
+          <span class="small mute">Also try <code>gemma3:1b</code> or <code>qwen2.5:0.5b</code> and compare them.</span></li>
+        <li><b>Let this page talk to Ollama.</b> <span id="olOriginNote"></span>
+          <div id="olCmdBox">
+            <div class="tabs" role="tablist" id="olTabs"></div>
+            <pre><code id="olCmd"></code></pre>
+            <button type="button" id="olCopy" class="small">Copy</button>
+          </div></li>
+        <li><b>Connect</b> on the right. If your browser asks to allow access to devices on your local network, click <b>Allow</b>.</li>
+      </ol>
+    </div>
+    <div class="olrun">
+      <div class="olconn">
+        <label for="olUrl">Ollama address</label>
+        <input id="olUrl" type="text" value="http://localhost:11434" spellcheck="false">
+        <button type="button" id="olConnect" class="primary">Connect</button>
+      </div>
+      <div id="olStatus" role="status" aria-live="polite"></div>
+      <div id="olReady" hidden>
+        <div class="olconn">
+          <label for="olModel">Model</label>
+          <select id="olModel"></select>
+          <button type="button" id="olRun" class="primary">Compare 14 languages</button>
+          <button type="button" id="olMine">Count the playground text</button>
+        </div>
+        <div class="prog" id="olProg" hidden><span></span></div>
+        <div id="olOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <p class="small mute">How it counts: Ollama has no "tokenize" endpoint, so the page asks the model to read each sentence (and write just 1 token), then uses the prompt token count Ollama reports. It removes special tokens like &lt;BOS&gt; and works around Ollama's prompt cache so no tokens are missed. Each language runs the model once, so bigger models take longer.</p>
+</section>
+
 <section class="wrap">
   <h2>How to make tokenizers fairer</h2>
   <div class="why">
@@ -131,6 +174,7 @@
 <script src="js/data.js?v=dev"></script>
 <script src="js/core.js?v=dev"></script>
 <script src="js/precomputed.js?v=dev"></script>
+<script src="js/ollama.js?v=dev"></script>
 <script src="js/app.js?v=dev"></script>
 </body>
 </html>

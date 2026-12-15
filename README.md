@@ -20,6 +20,7 @@ AI models charge by the token, read a limited number of tokens, and write one to
 - [Key findings](#key-findings)
 - [Screenshots](#screenshots)
 - [What you can do](#what-you-can-do)
+- [Try it with your own model (Ollama)](#try-it-with-your-own-model-ollama)
 - [Run it locally](#run-it-locally)
 - [Project structure](#project-structure)
 - [Tests](#tests)
@@ -88,9 +89,47 @@ Per-language cost for your own price and traffic, and how much text fits in the 
 | **Bytes explainer** | Why non-Latin scripts start at a disadvantage (3 bytes per letter) |
 | **Train-your-own BPE lab** with data-mix and vocabulary sliders | That the bias comes from training data, and how balancing it fixes it |
 | **Cost and context calculator** | What the bias means in money and context-window space |
+| **Connect your local Ollama** | Measure the token tax of any open model you run (Llama, Gemma, Qwen…) |
 | **Quiz + glossary** | Check your understanding |
 
 New to the topic? Read **[docs/CONCEPTS.md](docs/CONCEPTS.md)**, a beginner's guide in plain language.
+
+## Try it with your own model (Ollama)
+
+Every model family has its own tokenizer. If you run models locally with [Ollama](https://ollama.com), the simulator can measure **your** models on the same 14-language sentence, or on any text you type. Your text never leaves your computer: the page talks straight to Ollama on your machine.
+
+**1. Install Ollama and download a small model**
+```bash
+ollama pull llama3.2:1b      # also try: gemma3:1b, qwen2.5:0.5b
+```
+
+**2. Open the simulator in one of these two ways**
+
+*Option A: run it locally (no extra setup).* Ollama already accepts requests from `localhost`:
+```bash
+git clone https://github.com/bicky21/tokenizer-bias-simulator.git
+cd tokenizer-bias-simulator
+python3 -m http.server 8000      # open http://localhost:8000/#ollama
+```
+
+*Option B: use the live site.* First tell Ollama to accept requests from this one site, then restart Ollama:
+
+| OS | Command |
+|---|---|
+| Linux | `sudo systemctl edit ollama`, add `[Service]` and `Environment="OLLAMA_ORIGINS=https://bicky21.github.io"`, then `sudo systemctl restart ollama` |
+| macOS | `launchctl setenv OLLAMA_ORIGINS "https://bicky21.github.io"`, then quit and reopen Ollama |
+| Windows | `setx OLLAMA_ORIGINS "https://bicky21.github.io"`, then quit and reopen Ollama from the tray |
+| Just once | `OLLAMA_ORIGINS="https://bicky21.github.io" ollama serve` |
+
+Then open the [live simulator's Ollama section](https://bicky21.github.io/tokenizer-bias-simulator/#ollama). If your browser asks to allow access to devices on your local network, click **Allow**.
+
+> **Security tip:** allow only this site's address, not `OLLAMA_ORIGINS="*"`. With `*`, *any* website you visit could use your Ollama.
+
+**3. Connect, pick a model, and press "Compare 14 languages".**
+
+**How it counts:** Ollama has no "tokenize" endpoint, so the page asks the model to read each sentence (and write just 1 token) and uses the `prompt_eval_count` Ollama reports. It removes special tokens like `<BOS>` (measured once per model with a 1-token probe) and sends a short reset prompt before each measurement, so Ollama's prompt cache can't hide tokens. The tests check this against a fake Ollama that copies its caching behaviour.
+
+**Note:** this doesn't work inside the copy of the page embedded in Claude, because those pages can't reach your computer. Use the live site or run it locally.
 
 ## Run it locally
 
@@ -116,6 +155,7 @@ tokenizer-bias-simulator/
 │   ├── core.js              # pure logic: BPE trainer/tokenizer, bias metrics (tested)
 │   ├── data.js              # 14-language sentence + English–Hindi lab sentences
 │   ├── precomputed.js       # real token counts (generated, checked by tests)
+│   ├── ollama.js            # tiny Ollama client: count tokens with your local models
 │   └── app.js               # UI
 ├── vendor/
 │   ├── tiktoken-lite.js     # js-tiktoken engine bundled for the browser (~5 KB)
@@ -125,7 +165,9 @@ tokenizer-bias-simulator/
 │   └── precompute.js        # npm run precompute
 ├── tests/
 │   ├── core.test.js         # BPE, metrics, lab behaviour
-│   └── real.test.js         # real tokenizers: counts, bias, browser bundle
+│   ├── real.test.js         # real tokenizers: counts, bias, browser bundle
+│   ├── ollama.test.js       # Ollama client vs. a fake Ollama with prompt caching
+│   └── fake-ollama.js       # fake Ollama server for tests
 ├── docs/
 │   ├── CONCEPTS.md          # beginner's guide
 │   └── screenshots/
@@ -143,7 +185,7 @@ tokenizer-bias-simulator/
 
 ```bash
 npm install
-npm test        # 16 tests
+npm test        # 23 tests
 ```
 
 The tests check, among other things:
@@ -152,6 +194,7 @@ The tests check, among other things:
 - `precomputed.js` matches the live tokenizers exactly
 - every tokenizer charges Indian languages more than English, and each newer tokenizer shrinks the gap
 - the browser bundle counts tokens exactly like the npm package
+- the Ollama client recovers exact token counts despite `<BOS>` tokens and Ollama's prompt cache, even for the same text twice in a row
 
 CI also checks that `vendor/` is exactly what `npm run vendor` produces.
 
@@ -159,7 +202,7 @@ CI also checks that `vendor/` is exactly what `npm run vendor` produces.
 
 Native speakers: corrections to the translations in `js/data.js` are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Ideas: more languages, more tokenizers (Llama, Gemma, Indic models), a "same meaning, different length" mode with longer texts, and a byte-level version of the lab.
+Ideas: more languages, more built-in tokenizers (Llama, Gemma, Indic models), a "same meaning, different length" mode with longer texts, and a byte-level version of the lab.
 
 ## Further reading
 

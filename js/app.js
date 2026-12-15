@@ -264,6 +264,143 @@
   for (const id of ["costPrice", "costMsgs", "costCtx"]) $(id).addEventListener("input", renderCost);
 
   /* ------------------------------------------------------------------ */
+  /* Ollama: measure your own local models                               */
+  /* ------------------------------------------------------------------ */
+  const OL = window.TBOllama;
+  const LIVE_SITE = "https://bicky21.github.io/tokenizer-bias-simulator/#ollama";
+  const origin = location.origin;
+  const isLocalPage = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const isFilePage = location.protocol === "file:";
+  const inClaude = /claude/i.test(location.hostname);
+  let olClient = null;
+
+  if (inClaude) {
+    $("olInClaude").hidden = false;
+    $("olInClaude").innerHTML = `Pages inside Claude can't reach your computer, so connecting won't work here. ` +
+      `Open the <a href="${LIVE_SITE}">live simulator</a> to use this section.`;
+  }
+
+  // Step 3: what to run depends on where this page is opened from
+  const OS_TABS = [["linux", "Linux"], ["mac", "macOS"], ["windows", "Windows"], ["once", "Just this once"]];
+  const guessOs = /Win/i.test(navigator.platform) ? "windows" : /Mac/i.test(navigator.platform) ? "mac" : "linux";
+  let olOs = guessOs;
+  const cmds = OL.originCommands(isFilePage ? "*" : origin);
+  if (isLocalPage) {
+    $("olOriginNote").innerHTML = `You opened this page from <b>${esc(origin)}</b>, which Ollama allows by default. <b>Skip this step.</b>`;
+    $("olCmdBox").hidden = true;
+  } else if (isFilePage) {
+    $("olOriginNote").innerHTML = `Easiest: serve this folder with <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>, which Ollama allows by default. ` +
+      `Or allow all pages (less safe):`;
+  } else {
+    $("olOriginNote").innerHTML = `Tell Ollama to accept requests from <b>${esc(origin)}</b> (only this site, not every website):`;
+  }
+  function renderOsTabs() {
+    $("olTabs").innerHTML = OS_TABS.map(([k, label]) =>
+      `<button type="button" role="tab" data-os="${k}" class="${k === olOs ? "on" : ""}" aria-selected="${k === olOs}">${label}</button>`).join("");
+    $("olCmd").textContent = cmds[olOs];
+  }
+  renderOsTabs();
+  $("olTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-os]");
+    if (b) { olOs = b.dataset.os; renderOsTabs(); }
+  });
+  $("olCopy").addEventListener("click", () => {
+    const done = (ok) => { $("olCopy").textContent = ok ? "Copied" : "Select and copy it"; setTimeout(() => ($("olCopy").textContent = "Copy"), 1600); };
+    try { navigator.clipboard.writeText($("olCmd").textContent).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  });
+
+  function olError(err) {
+    const url = esc(OL.normalizeUrl($("olUrl").value));
+    if (err && err.status === 403) {
+      return `Ollama refused this page (HTTP 403). Do step 3 so it accepts <b>${esc(origin)}</b>, then restart Ollama.`;
+    }
+    if (err && err.status) return `Ollama answered with an error: ${esc(err.message)}`;
+    return `Couldn't reach Ollama at <b>${url}</b>. Check that:<ul>` +
+      `<li>Ollama is running: open <a href="${url}" target="_blank" rel="noopener">${url}</a> in a new tab. It should say "Ollama is running".</li>` +
+      (isLocalPage ? "" : `<li>this page is allowed (step 3), and you restarted Ollama afterwards.</li>`) +
+      (inClaude ? `<li>you're using the <a href="${LIVE_SITE}">live simulator</a>, not the copy inside Claude.</li>` : "") +
+      `</ul>`;
+  }
+
+  async function olConnect() {
+    $("olConnect").disabled = true;
+    $("olStatus").textContent = "Connecting…";
+    $("olReady").hidden = true;
+    try {
+      olClient = OL.createClient({ baseUrl: $("olUrl").value });
+      const [version, models] = await Promise.all([olClient.version(), olClient.listModels()]);
+      if (!models.length) {
+        $("olStatus").innerHTML = `Connected to Ollama ${esc(version)}, but no models are installed yet. Run <code>ollama pull llama3.2:1b</code>, then connect again.`;
+        return;
+      }
+      $("olStatus").innerHTML = `<span class="ok">Connected</span> to Ollama ${esc(version)} with ${models.length} model${models.length > 1 ? "s" : ""}.`;
+      $("olModel").innerHTML = models.map((m) =>
+        `<option value="${esc(m.name)}">${esc(m.name)}${m.size ? ` (${(m.size / 1e9).toFixed(1)} GB)` : ""}</option>`).join("");
+      $("olReady").hidden = false;
+    } catch (err) {
+      $("olStatus").innerHTML = olError(err);
+    } finally {
+      $("olConnect").disabled = false;
+    }
+  }
+
+  function olBusy(on) {
+    for (const id of ["olRun", "olMine", "olConnect", "olModel"]) $(id).disabled = on;
+    $("olProg").hidden = !on;
+    if (on) $("olProg").firstElementChild.style.width = "0%";
+  }
+
+  async function olCompare() {
+    const model = $("olModel").value;
+    olBusy(true);
+    $("olOut").innerHTML = `<p class="mute">Running ${esc(model)} once per language. The first run also loads the model, which can take a while…</p>`;
+    try {
+      const counts = await olClient.countMany(model, D.PARALLEL.map((l) => l.text), (i, n) => {
+        $("olProg").firstElementChild.style.width = (i / n) * 100 + "%";
+      });
+      const byCode = Object.fromEntries(D.PARALLEL.map((l, i) => [l.code, counts[i]]));
+      const en = byCode.en || 1;
+      const langs = D.PARALLEL.slice().sort((a, b) => byCode[b.code] - byCode[a.code]);
+      const max = byCode[langs[0].code] || 1;
+      const gpt4o = P.counts.o200k_base;
+      $("olOut").innerHTML =
+        `<p class="olhead">With ${esc(model)}, ${esc(langs[0].name)} needs ${x(max / en)} the tokens of English.</p>` +
+        `<div class="bars">${langs.map((l) => {
+          const c = byCode[l.code], ref = l.code === "en";
+          return `<div class="br${ref ? " ref" : ""}"><span class="nm">${esc(l.name)}<small>GPT-4o: ${ref ? "ref." : x(gpt4o[l.code] / gpt4o.en)}</small></span>` +
+            `<span class="tr"><span class="fill" style="--w:${(c / max).toFixed(4)}"></span>` +
+            `<span class="val"><b>${c}</b> tokens${ref ? " · reference" : ` · ${x(c / en)}`}</span></span></div>`;
+        }).join("")}</div>` +
+        `<p class="small mute">Small grey numbers show GPT-4o's premium for the same sentence, for comparison.</p>`;
+    } catch (err) {
+      $("olOut").innerHTML = `<p>${olError(err)}</p>`;
+    } finally {
+      olBusy(false);
+    }
+  }
+
+  async function olMine() {
+    const model = $("olModel").value, text = $("pgText").value;
+    if (!text.trim()) { $("olOut").innerHTML = `<p class="mute">The playground text box is empty. Type something there first.</p>`; return; }
+    olBusy(true);
+    try {
+      const n = await olClient.countTokens(model, text);
+      const words = C.countWords(text);
+      $("olOut").innerHTML = `<p class="olhead">${esc(model)}: ${fmt(n)} tokens</p>` +
+        `<p>For the text in the playground above: ${fmt(words)} words, so ${words ? fmt(n / words, 2) : "–"} tokens per word.</p>`;
+    } catch (err) {
+      $("olOut").innerHTML = `<p>${olError(err)}</p>`;
+    } finally {
+      olBusy(false);
+    }
+  }
+
+  $("olConnect").addEventListener("click", olConnect);
+  $("olUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") olConnect(); });
+  $("olRun").addEventListener("click", olCompare);
+  $("olMine").addEventListener("click", olMine);
+
+  /* ------------------------------------------------------------------ */
   /* Quiz + glossary                                                     */
   /* ------------------------------------------------------------------ */
   const QUIZ = [
