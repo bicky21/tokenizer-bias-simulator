@@ -119,7 +119,10 @@ python3 -m http.server 8000      # open http://localhost:8000/#ollama
 | Linux | `sudo systemctl edit ollama`, add `[Service]` and `Environment="OLLAMA_ORIGINS=https://bicky21.github.io"`, then `sudo systemctl restart ollama` |
 | macOS | `launchctl setenv OLLAMA_ORIGINS "https://bicky21.github.io"`, then quit and reopen Ollama |
 | Windows | `setx OLLAMA_ORIGINS "https://bicky21.github.io"`, then quit and reopen Ollama from the tray |
-| Just once | `OLLAMA_ORIGINS="https://bicky21.github.io" ollama serve` |
+| Just once (Linux / macOS) | `OLLAMA_ORIGINS="https://bicky21.github.io" ollama serve` |
+| Just once (Windows PowerShell) | `$env:OLLAMA_ORIGINS="https://bicky21.github.io"; ollama serve` |
+
+For "just once", quit the Ollama app first (tray or menu bar), or the command fails with "address already in use".
 
 Then open the [live simulator's Ollama section](https://bicky21.github.io/tokenizer-bias-simulator/#ollama). If your browser asks to allow access to devices on your local network, click **Allow**.
 
@@ -129,7 +132,6 @@ Then open the [live simulator's Ollama section](https://bicky21.github.io/tokeni
 
 **How it counts:** Ollama has no "tokenize" endpoint, so the page asks the model to read each sentence (and write just 1 token) and uses the `prompt_eval_count` Ollama reports. It removes special tokens like `<BOS>` (measured once per model with a 1-token probe) and sends a short reset prompt before each measurement, so Ollama's prompt cache can't hide tokens. The tests check this against a fake Ollama that copies its caching behaviour.
 
-**Note:** this doesn't work inside the copy of the page embedded in Claude, because those pages can't reach your computer. Use the live site or run it locally.
 
 ## Run it locally
 

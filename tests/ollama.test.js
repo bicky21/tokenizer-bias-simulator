@@ -11,6 +11,13 @@ test("normalizeUrl adds http:// and removes trailing slashes", () => {
   assert.equal(O.normalizeUrl(" https://my-box:11434// "), "https://my-box:11434");
 });
 
+test("originCommands include a PowerShell command for Windows", () => {
+  const c = O.originCommands("https://bicky21.github.io");
+  assert.match(c.windows, /\$env:OLLAMA_ORIGINS="https:\/\/bicky21\.github\.io"; ollama serve/);
+  assert.match(c.once, /\$env:OLLAMA_ORIGINS=/);
+  assert.match(c.once, /OLLAMA_ORIGINS="https:\/\/bicky21\.github\.io" ollama serve/);
+});
+
 test("originCommands use the page's exact origin (or * for file pages)", () => {
   const c = O.originCommands("https://bicky21.github.io");
   for (const k of ["linux", "mac", "windows", "once"]) assert.match(c[k], /https:\/\/bicky21\.github\.io/);

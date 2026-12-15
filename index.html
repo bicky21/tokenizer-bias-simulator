@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tokenizer bias simulator</title>
-<meta name="claude:search" content="An interactive simulator showing how AI tokenizers split the same sentence into far more tokens in languages like Hindi, Tamil and Telugu than in English, making them cost more and fit less in the context window. Compare 14 languages with real GPT-2, GPT-4 and GPT-4o tokenizers, type your own text, train a tiny tokenizer with an English-versus-Hindi data slider, calculate cost and context per language, and connect a local Ollama to test models like Llama, Gemma or Qwen. Bold white, black and vermilion layout like an annual report.">
 <meta name="description" content="See the 'token tax': the same sentence needs up to 14x more tokens in some languages. Compare real tokenizers, train your own, and calculate the cost.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,7 +99,6 @@
 <section class="wrap" id="ollama">
   <h2>Try it with your own model (Ollama)</h2>
   <p class="mute">Every model family has its own tokenizer. If you run models on your computer with <a href="https://ollama.com">Ollama</a>, connect it here and measure the token tax of Llama, Gemma, Qwen or any model you have. Your text never leaves your computer: this page talks straight to Ollama on your machine.</p>
-  <p class="olwarn" id="olInClaude" hidden></p>
   <div class="ol">
     <div>
       <h3 class="h3">Setup (one time)</h3>
