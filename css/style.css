@@ -1,0 +1,154 @@
+/* Tokenizer Bias Simulator styles. White / black + one vermilion mass; night = vermilion on near-black. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #120d0b);
+  --ink: light-dark(#111, #f4efec);
+  --mute: light-dark(#5f5a57, #ada49e);
+  --line: light-dark(#d9d4d0, #3a2f2a);
+  --soft: light-dark(#f4f1ef, #1f1714);
+  --v: #ff4a1c;
+  --v2: light-dark(#ffd9cd, #5a2213);
+  --g2: light-dark(#e6e2df, #2e2420);
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Instrument Sans", system-ui, sans-serif; overflow-x: clip }
+h1, h2 { font-family: "Sofia Sans Condensed", "Arial Narrow", sans-serif; font-weight: 800; line-height: 1.05; margin: 0 }
+h1 { font-size: clamp(40px, 7vw, 76px) }
+h2 { font-size: clamp(30px, 4.2vw, 44px) }
+.h3 { font-size: 16px; font-weight: 700; margin: 22px 0 8px }
+p { margin: .4em 0; max-width: 70ch }
+a { color: inherit }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: clamp(16px, 4vw, 40px); padding-right: clamp(16px, 4vw, 40px) }
+section { padding-top: 48px; padding-bottom: 48px; border-top: 2px solid var(--ink) }
+footer { padding-top: 24px; padding-bottom: 48px; border-top: 2px solid var(--ink) }
+.mute { color: var(--mute) }
+.small { font-size: 14px }
+code { font-size: 15px; background: var(--soft); padding: 1px 5px; overflow-wrap: anywhere }
+
+button, select, input[type=number] {
+  font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px;
+  border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); border-radius: 0;
+}
+button { cursor: pointer }
+button.on { background: var(--ink); color: var(--bg) }
+:focus-visible { outline: 3px solid var(--v); outline-offset: 2px }
+input[type=range] { width: 100%; accent-color: var(--v); height: 44px }
+
+/* --- hero: the chart is the picture --- */
+.hero { padding: 36px 0 40px }
+.kicker { font-weight: 700; margin: 0 0 6px; color: var(--v) }
+.lead { font-size: 18px; margin: 14px 0 22px }
+.seg { display: flex; flex-wrap: wrap; margin-bottom: 14px }
+.seg button + button { border-left: 0 }
+.sentence { font-size: 15px; color: var(--mute); margin: 0 0 14px }
+.bars { display: grid; gap: 5px }
+.br { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; cursor: pointer; background: none; border: 0; padding: 0; min-height: 34px; text-align: left; color: inherit; font: inherit }
+.br .nm { font-weight: 600 }
+.br .nm small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); line-height: 1.1 }
+.br .tr { position: relative; height: 30px; display: flex; align-items: center }
+.br .fill { height: 100%; background: var(--v); transition: width .45s ease; min-width: 3px; width: calc(var(--w) * 80%) }
+.br.ref .fill { background: var(--ink) }
+.br .val { padding-left: 10px; white-space: nowrap; font-size: 15px }
+.br .val b { font-size: 17px }
+.br:hover .nm, .br:focus-visible .nm { text-decoration: underline }
+.note { color: var(--mute); margin-top: 12px }
+
+/* --- playground --- */
+.pg { margin-top: 18px; display: grid; gap: 12px }
+.pgtop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.ex { display: flex; flex-wrap: wrap; gap: 6px }
+.ex button { min-height: 36px; font-size: 14px; padding: 0 10px; border-color: var(--line) }
+textarea { font: inherit; font-size: 17px; width: 100%; padding: 12px; border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); border-radius: 0; resize: vertical; min-height: 84px }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 28px }
+.stats div { font-size: 14px; color: var(--mute) }
+.stats b { display: block; font-size: 28px; line-height: 1.1; color: var(--ink); font-family: "Sofia Sans Condensed", sans-serif; font-weight: 800 }
+.stats .hot b { color: var(--v) }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; padding: 12px; border: 1.5px solid var(--line); min-height: 64px; align-content: flex-start; max-height: 420px; overflow-y: auto }
+.tok { display: inline-flex; align-items: center; padding: 3px 6px; font-size: 16px; white-space: pre; background: var(--v2); color: var(--ink); line-height: 1.4 }
+.tok:nth-child(even) { background: var(--g2) }
+.tok.part { background: none; border: 1.5px dashed var(--v); font-size: 12px; font-family: ui-monospace, Menlo, monospace }
+.tok .sp { color: var(--mute) }
+.loading { color: var(--mute) }
+
+/* --- why --- */
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 18px; border-top: 1px solid var(--line) }
+.why div { padding: 16px 18px 16px 0; border-bottom: 1px solid var(--line) }
+.why b { display: block; margin-bottom: 4px; font-size: 17px }
+.bytes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px }
+.bx { border: 1.5px solid var(--ink); padding: 14px }
+.bx .w { font-size: 28px; font-weight: 700 }
+.bx .row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px }
+.bx .row span { font: 13px ui-monospace, Menlo, monospace; padding: 3px 5px; background: var(--soft) }
+.bx .row span.hi { background: var(--v); color: #111 }
+
+/* --- lab --- */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-top: 18px }
+@media (max-width: 900px) { .lab { grid-template-columns: minmax(0, 1fr) } }
+.f { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; margin-bottom: 6px }
+.f span { grid-column: 1 / -1; font-size: 14px; font-weight: 600 }
+.f output { text-align: right; font-weight: 700; font-size: 18px }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 18px }
+.presets button { font-size: 14px; min-height: 40px }
+.verdict { font-family: "Sofia Sans Condensed", sans-serif; font-weight: 800; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.05 }
+.verdict small { display: block; font-family: "Instrument Sans", sans-serif; font-weight: 400; font-size: 15px; color: var(--mute); margin-top: 6px; line-height: 1.4 }
+.mix { margin-top: 16px }
+.mixbar { display: flex; height: 22px; border: 1.5px solid var(--ink); margin: 6px 0 4px }
+.mixbar span { height: 100%; transition: width .3s }
+.mixbar .lat { background: var(--ink) }
+.mixbar .dev { background: var(--v) }
+.mixleg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px }
+.mixleg i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px }
+#labChart { display: block; width: 100%; height: 220px }
+#labChart .gl { stroke: var(--line) }
+#labChart .tx { fill: var(--mute); font-size: 12px }
+#labChart .ln { fill: none; stroke: var(--v); stroke-width: 3; stroke-linejoin: round }
+#labChart .par { stroke: var(--ink); stroke-dasharray: 5 5; stroke-width: 1.5 }
+#labChart .pt { fill: var(--ink); stroke: var(--bg); stroke-width: 2 }
+#labChart .pv { fill: var(--ink); font-size: 13px; font-weight: 700 }
+.tcase { border: 1.5px solid var(--line); padding: 12px; margin-bottom: 10px }
+.tcase .hd { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin-bottom: 6px }
+.tcase .hd b { font-size: 15px }
+.tcase .hd .n { font-weight: 700; white-space: nowrap }
+.tcase .chips { border: 0; padding: 0; min-height: 0 }
+.learned { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 12px }
+.learned .tok { font-size: 15px }
+
+/* --- cost table --- */
+.costctl { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 18px 0 }
+.costctl label { display: grid; gap: 4px; font-size: 14px; font-weight: 600 }
+.costctl input { width: 170px }
+.scroll { overflow-x: auto; max-width: 100%; contain: inline-size }
+.ct { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px }
+.ct th, .ct td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap }
+.ct th:first-child, .ct td:first-child { text-align: left }
+.ct th { font-size: 13px; color: var(--mute); font-weight: 600; border-bottom: 2px solid var(--ink) }
+.ct tr.ref td { font-weight: 700 }
+.ct .pm { display: inline-block; min-width: 54px; padding: 2px 6px; text-align: center }
+.ct .pm.hot { background: var(--v); color: #111; font-weight: 700 }
+.ct .mbar { display: inline-block; height: 10px; background: var(--v); vertical-align: middle; margin-right: 8px }
+.ct tr.ref .mbar { background: var(--ink) }
+
+/* --- quiz + glossary --- */
+.quiz { padding-left: 1.2em; display: grid; gap: 22px; margin-top: 18px }
+.quiz p { font-weight: 600; margin: 0 0 8px }
+.opts { display: flex; flex-wrap: wrap; gap: 6px }
+.opts button { text-align: left; padding: 8px 14px }
+.opts button:disabled { opacity: 1; cursor: default }
+.opts button:disabled:not(.right):not(.wrong) { color: var(--mute); border-color: var(--line) }
+.opts button.right { background: var(--v); color: #111; border-color: var(--v) }
+.opts button.wrong { text-decoration: line-through; color: var(--mute) }
+.whyq { font-size: 14px; color: var(--mute); margin-top: 6px }
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; margin-top: 16px }
+.gloss details { border-bottom: 1px solid var(--line); padding: 10px 0 }
+.gloss summary { cursor: pointer; font-weight: 600; min-height: 28px }
+
+@media (max-width: 600px) {
+  .br { grid-template-columns: 84px minmax(0, 1fr) }
+  .br .fill { width: calc(var(--w) * 50%) }
+  .br .val { font-size: 14px; padding-left: 6px }
+  .stats b { font-size: 24px }
+}

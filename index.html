@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokenizer bias simulator</title>
+<meta name="claude:search" content="An interactive simulator showing how AI tokenizers split the same sentence into far more tokens in languages like Hindi, Tamil and Telugu than in English, making them cost more and fit less in the context window. Compare 14 languages with real GPT-2, GPT-4 and GPT-4o tokenizers, type your own text, train a tiny tokenizer with an English-versus-Hindi data slider, and calculate cost and context per language. Bold white, black and vermilion layout like an annual report.">
+<meta name="description" content="See the 'token tax': the same sentence needs up to 14x more tokens in some languages. Compare real tokenizers, train your own, and calculate the cost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=dev">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Tokenizer bias simulator</p>
+    <h1 id="heroTitle">Same sentence. Up to 14× the tokens.</h1>
+    <p class="lead">AI models read text as <b>tokens</b>, and they charge, slow down and run out of room by the token. Their tokenizers learned mostly from English. So the sentence below, with exactly the same meaning, costs very different amounts in each language.</p>
+    <div class="seg" role="group" aria-label="Tokenizer" id="heroSeg"></div>
+    <p class="sentence" id="heroSentence"></p>
+    <div class="bars" id="heroBars" role="img" aria-label="Tokens per language for the same sentence"></div>
+    <p class="small note">Tap a language to see exactly how it gets split. Counts come from the real tokenizers (via js-tiktoken). ×2.0 means twice as many tokens as English.</p>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap" id="playground">
+  <h2>See how your text gets split</h2>
+  <p class="mute">Type or paste anything. Each coloured block is one token. Blocks with a dashed border are <b>broken characters</b>: the tokenizer cut a letter in half, so they're shown as raw bytes.</p>
+  <div class="pg">
+    <div class="pgtop">
+      <label for="pgTok">Tokenizer</label>
+      <select id="pgTok"></select>
+      <div class="ex" id="examples"></div>
+    </div>
+    <textarea id="pgText" rows="3" spellcheck="false" aria-label="Text to tokenize"></textarea>
+    <div class="stats" id="pgStats"></div>
+    <div class="chips" id="pgChips" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Why does this happen?</h2>
+  <div class="why">
+    <div><b>1. Text becomes bytes</b>Computers store text as bytes (UTF-8). An English letter is <em>1 byte</em>, but a Hindi letter like क is <em>3 bytes</em>: <code>E0 A4 95</code>. Tokenizers start from these bytes.</div>
+    <div><b>2. The tokenizer learns shortcuts</b>Training finds the byte groups it sees most often and gives each one a single token, like "the", "ing" and " market". That's <em>byte-pair encoding</em> (BPE).</div>
+    <div><b>3. It mostly sees English</b>When most training text is English, most shortcuts are English. Hindi, Tamil and Telugu get few, so their words are split into many small pieces, sometimes half a letter.</div>
+    <div><b>4. More tokens, more cost</b>APIs charge per token, the context window is measured in tokens, and each token takes time to generate. Same message, higher price, less memory, slower reply.</div>
+  </div>
+  <div class="bytes" id="bytesDemo"></div>
+  <p class="small mute">Each box is one UTF-8 byte. Highlighted bytes start a new letter: every Hindi and Tamil letter here needs 3 bytes, every English letter just 1. The token count uses the tokenizer chosen in the playground above.</p>
+</section>
+
+<section class="wrap" id="lab">
+  <h2>Train your own tokenizer</h2>
+  <p class="mute">This trains a real (tiny) BPE tokenizer on 30 English–Hindi sentence pairs with the same meaning, right in your browser. You choose how much of its training data is English. Then it's tested on new sentences it has never seen.</p>
+  <div class="lab">
+    <div class="labctl">
+      <label class="f"><span>English share of training data</span>
+        <input type="range" id="labShare" min="0" max="100" step="5" value="90"><output id="labShareO"></output></label>
+      <label class="f"><span>Vocabulary size (new tokens learned)</span>
+        <input type="range" id="labMerges" min="25" max="500" step="25" value="300"><output id="labMergesO"></output></label>
+      <div class="presets">
+        <button type="button" data-share="90">Mostly English (like early models)</button>
+        <button type="button" data-share="50">Balanced</button>
+        <button type="button" data-share="10">Mostly Hindi</button>
+      </div>
+      <div class="verdict" id="labVerdict" aria-live="polite"></div>
+      <div class="mix" id="labMix"></div>
+      <h3 class="h3">How the premium changes with the data mix</h3>
+      <svg id="labChart" role="img" aria-label="Hindi token premium for each English share of training data"></svg>
+    </div>
+    <div class="labout">
+      <h3 class="h3">Test sentences (never seen in training)</h3>
+      <div id="labTest"></div>
+      <h3 class="h3">Some tokens it learned</h3>
+      <div id="labLearned" class="small"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="cost">
+  <h2>What the token tax costs</h2>
+  <p class="mute">Imagine an app that sends this sentence to an AI model. Change the numbers to match your use. The price is only an example; check your provider's real pricing.</p>
+  <div class="costctl">
+    <label>Tokenizer <select id="costTok"></select></label>
+    <label>Price per 1M tokens ($) <input id="costPrice" type="number" min="0" step="0.05" value="2.50"></label>
+    <label>Messages per month <input id="costMsgs" type="number" min="1" step="1000" value="100000"></label>
+    <label>Context window (tokens) <input id="costCtx" type="number" min="1000" step="1000" value="128000"></label>
+  </div>
+  <div class="scroll">
+    <table class="ct" id="costTable"></table>
+  </div>
+  <p class="small mute" id="costNote"></p>
+</section>
+
+<section class="wrap">
+  <h2>How to make tokenizers fairer</h2>
+  <div class="why">
+    <div><b>Bigger, multilingual vocabularies</b>GPT-4o's tokenizer has about 200,000 tokens instead of 100,000, with many more for other scripts. Switch the tokenizer at the top to see the gap shrink.</div>
+    <div><b>Balanced training data</b>Train the tokenizer on a fairer mix of languages. You saw this in the lab: at 50/50 the premium is close to 1×.</div>
+    <div><b>Language-specific tokens</b>Models built for Indian languages add Devanagari, Tamil and Telugu tokens, so common words become single tokens.</div>
+    <div><b>Measure parity</b>Researchers compare token counts on the same text across languages (like this page does) and aim for similar lengths, called "tokenizer parity".</div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Check yourself</h2>
+  <p class="mute">Five quick questions. Pick an answer to see if you're right.</p>
+  <ol class="quiz" id="quiz"></ol>
+  <p id="score" class="small" aria-live="polite"></p>
+</section>
+
+<section class="wrap">
+  <h2>Glossary</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+
+</main>
+
+<footer class="wrap small mute">
+  <p>Real token counts use OpenAI's open tokenizers through <a href="https://github.com/dqbd/tiktoken">js-tiktoken</a>. The lab tokenizer is a tiny character-level BPE for teaching; real ones are byte-level and trained on far more data. Translations were written for this project; corrections from native speakers are welcome.</p>
+  <p>Research: Petrov et al., <a href="https://arxiv.org/abs/2305.15425">Language Model Tokenizers Introduce Unfairness Between Languages</a> (NeurIPS 2023) · Ahia et al., <a href="https://aclanthology.org/2023.emnlp-main.614/">Do All Languages Cost the Same?</a> (EMNLP 2023). Open source under the MIT License.</p>
+</footer>
+
+<noscript><p class="wrap">This simulator needs JavaScript turned on.</p></noscript>
+<script src="vendor/tiktoken-lite.js?v=dev"></script>
+<script src="js/data.js?v=dev"></script>
+<script src="js/core.js?v=dev"></script>
+<script src="js/precomputed.js?v=dev"></script>
+<script src="js/app.js?v=dev"></script>
+</body>
+</html>
